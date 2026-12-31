@@ -17,6 +17,7 @@ Shader "Unlit/vs_flatglow"
             // ZTest defaults to LEqual; keep it unless you need different sorting behavior
     
             // -------- Pass 1: RGB only (flat color from vertex colors) --------
+            // URP treats the first untagged pass as SRPDefaultUnlit.
             Pass
             {
                 Name "RGB"
@@ -74,55 +75,28 @@ Shader "Unlit/vs_flatglow"
             // -------- Pass 2: Alpha only (glow mask from vertex alpha) --------
             Pass
             {
-                Name "ALPHA"
-                // Only touch the alpha channel.
+                Name "URPGlow"
+                Tags { "LightMode" = "UniversalForward" }
+                Blend One OneMinusSrcAlpha
                 ColorMask A
-    
-                // Choose ONE of these (default is a standard "alpha over" into A):
-                Blend One OneMinusSrcAlpha           // <- default: composite src alpha into dest alpha
-                // Blend One Zero                    // <- overwrite: src alpha replaces dest alpha
-                // BlendOp Max                       // <- use with Blend One One to take max alpha
-                // Blend One One                     // <- additive alpha accumulation (clamped)
-    
                 CGPROGRAM
                 #pragma vertex vert
                 #pragma fragment frag
-                #include "UnityCG.cginc"
-    
-                float _GlowBoost;
-                float _DepthOffset;
-    
-                struct appdata
-                {
-                    float4 vertex : POSITION;
-                    float4 color  : COLOR;
-                    UNITY_VERTEX_INPUT_INSTANCE_ID
-                };
-    
-                struct v2f
-                {
-                    float4 pos   : SV_POSITION;
-                    fixed  alpha : TEXCOORD0;
-                    UNITY_VERTEX_OUTPUT_STEREO
-                };
-    
-                v2f vert (appdata v)
-                {
-                    v2f o;
-                    UNITY_SETUP_INSTANCE_ID(v);
-                    UNITY_INITIALIZE_OUTPUT(v2f, o);
-                    UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                    o.pos   = UnityObjectToClipPos(v.vertex);
-                    o.pos.z += _DepthOffset;
-                    o.alpha = v.color.a;
-                    return o;
-                }
-    
-                fixed4 frag (v2f i) : SV_Target
-                {
-                    // Write only alpha (glow), RGB is discarded by ColorMask.
-                    return fixed4(0, 0, 0, saturate(i.alpha * _GlowBoost));
-                }
+                #include "TipGlow.cginc"
+                ENDCG
+            }
+
+            // The built-in pipeline skips Universal passes. Reuse their programs here.
+            Pass
+            {
+                Name "ALPHA"
+                Tags { "LightMode" = "Always" }
+                Blend One OneMinusSrcAlpha
+                ColorMask A
+                CGPROGRAM
+                #pragma vertex vert
+                #pragma fragment frag
+                #include "TipGlow.cginc"
                 ENDCG
             }
         }

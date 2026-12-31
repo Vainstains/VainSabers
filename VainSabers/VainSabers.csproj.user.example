@@ -7,12 +7,13 @@
       VainSabers.csproj.user and edit the path.
 
       For single-version quick builds you can also bypass this file entirely:
-        dotnet publish VainSabers -c Release -p:GameVersion=1.29.1 -p:BeatSaberDir="C:/Users/dbasp/BSManager/BSInstances/1.29.1/"
         dotnet publish VainSabers -c Release -p:GameVersion=1.40.8 -p:BeatSaberDir="C:/Users/dbasp/BSManager/BSInstances/1.40.8/"
+        dotnet publish VainSabers -c Release -p:GameVersion=1.44.1 -p:BeatSaberDir="C:/Users/dbasp/BSManager/BSInstances/1.44.1/"
+        dotnet publish VainSabers -c Release -p:GameVersion=1.47.0 -p:BeatSaberDir="C:/Users/dbasp/BSManager/BSInstances/1.47.0/"
 
-      For all 5 versions at once, use the repo-root script:
+      For all supported versions at once, use the repo-root script:
         .\BuildAll.ps1
-        .\BuildAll.ps1 -Versions @("1.29.1","1.40.8") -Configuration Release
+        .\BuildAll.ps1 -Versions @("1.40.8","1.44.1") -Configuration Release
     -->
     <!-- Use Condition so `dotnet publish -p:BeatSaberDir=...` can override this default -->
     <BeatSaberDir Condition="'$(BeatSaberDir)' == ''">C:/Users/dbasp/BSManager/BSInstances/1.40.8</BeatSaberDir>

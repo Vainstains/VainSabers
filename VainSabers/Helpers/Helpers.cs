@@ -59,7 +59,7 @@ public static class Helpers
     {
         if (_fpfc.HasValue)
             return _fpfc.Value;
-        var fpfc = GameObject.FindObjectOfType<FirstPersonFlyingController>();
+        var fpfc = UnityEngine.Object.FindFirstObjectByType<FirstPersonFlyingController>();
         bool isFpfc = fpfc != null && fpfc.enabled;
         _fpfc = isFpfc;
         return isFpfc;
