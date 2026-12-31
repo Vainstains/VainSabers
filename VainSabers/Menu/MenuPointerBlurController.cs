@@ -140,7 +140,7 @@ namespace VainSabers.Menu
                     if (p != null && p.isActiveAndEnabled) { best = p; break; }
                 }
                 if (best == null && pointers.Length > 0) best = pointers[0];
-                if (best == null) best = UnityEngine.Object.FindObjectOfType<VRPointer>();
+                if (best == null) best = UnityEngine.Object.FindFirstObjectByType<VRPointer>();
             }
 
             m_vrPointer = best;

@@ -15,6 +15,7 @@ Shader "VainSabers/Blur Part"
 	}
 	SubShader
 	{
+        // URP treats the first untagged pass as SRPDefaultUnlit.
 		Pass {
             Name "DepthPrepass"
             Cull Back
@@ -47,57 +48,66 @@ Shader "VainSabers/Blur Part"
             ENDCG 
         }
 		Tags { "Queue"="Transparent+100" "IgnoreProjector"="True" "RenderType"="Transparent" "PreviewType"="Plane" }
-        Pass {
-            Blend SrcAlpha OneMinusSrcAlpha
+        Pass
+        {
+            Name "URPColor"
+            Tags { "LightMode" = "UniversalForward" }
             Cull Back
             ZWrite Off
             ZTest LEqual
+            Blend SrcAlpha OneMinusSrcAlpha
             ColorMask RGB
-            
             CGPROGRAM
-            // #pragma multi_compile_instancing
             #pragma fragment frag
             #pragma multi_compile __ _GEOMETRY_SPRITE _GEOMETRY_OBJ
-            #include "UnityCG.cginc"
-            #include "BlurPart.cginc"
-            fixed4 frag (v2f i) : SV_Target
-            {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                SaberFragVariables vars = GetCommonSaberVars(i);
-                fixed4 col;
-                col.rgb = vars.color * max(0.0, vars.rimFactor);
-                col.a = vars.alpha;
-                return col;
-            }
+            #include "BlurPartColor.cginc"
             ENDCG
         }
-        Pass {
+        Pass
+        {
+            Name "URPGlow"
+            Tags { "LightMode" = "UniversalForwardOnly" }
             Cull Back
             ZWrite Off
             ZTest LEqual
             ColorMask A
             CGPROGRAM
-            // #pragma multi_compile_instancing
             #pragma fragment frag
             #pragma multi_compile _ _DISABLE_GLOW_PASS
             #pragma multi_compile __ _GEOMETRY_SPRITE _GEOMETRY_OBJ
-            #include "UnityCG.cginc"
-            #include "BlurPart.cginc"
+            #include "BlurPartGlow.cginc"
+            ENDCG
+        }
 
-            fixed4 frag (v2f i) : SV_Target
-            {
-#if defined(_DISABLE_GLOW_PASS)
-                discard;
-                return fixed4(0.0, 0.0, 0.0, 0.0);
-#else
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-                SaberFragVariables vars = GetCommonSaberVars(i);
-
-                float glow = vars.glowStrength * vars.alpha;
-                
-                return fixed4(0.0, 0.0, 0.0, glow);
-#endif
-            }
+        // The built-in pipeline skips Universal passes. Reuse their programs here.
+        Pass
+        {
+            Name "Color"
+            Tags { "LightMode" = "Always" }
+            Cull Back
+            ZWrite Off
+            ZTest LEqual
+            Blend SrcAlpha OneMinusSrcAlpha
+            ColorMask RGB
+            CGPROGRAM
+            #pragma fragment frag
+            #pragma multi_compile __ _GEOMETRY_SPRITE _GEOMETRY_OBJ
+            #include "BlurPartColor.cginc"
+            ENDCG
+        }
+        Pass
+        {
+            Name "Glow"
+            Tags { "LightMode" = "Always" }
+            Cull Back
+            ZWrite Off
+            ZTest LEqual
+            ColorMask A
+            CGPROGRAM
+            #pragma fragment frag
+            #pragma multi_compile _ _DISABLE_GLOW_PASS
+            #pragma multi_compile __ _GEOMETRY_SPRITE _GEOMETRY_OBJ
+            #include "BlurPartGlow.cginc"
             ENDCG
         }
 	}

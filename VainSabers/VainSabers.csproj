@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <Import Project="VainSabers.csproj.user" Condition="Exists('VainSabers.csproj.user')"/>
+    <Import Project="VainSabers.csproj.user" Condition="'$(BeatSaberDir)' == '' and Exists('VainSabers.csproj.user')"/>
 
     <PropertyGroup>
         <TargetFramework>net472</TargetFramework>
@@ -157,10 +157,6 @@
       <EmbeddedResource Include="settings.bsml" />
       <None Remove="vs_assets" />
       <EmbeddedResource Include="vs_assets" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Content Include="VainSabers.csproj.user" />
     </ItemGroup>
 
 </Project>

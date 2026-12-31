@@ -8,7 +8,7 @@
     <PluginName>VainSabers</PluginName>
     <Authors>Vainstains</Authors>
     <Version>0.0.5</Version>
-    <!-- Default GameVersion; override via `dotnet publish -p:GameVersion=1.29.1` or CI matrix -->
+    <!-- Keep 1.40.8 as the default; override with -p:GameVersion=1.44.1 for the newer game. -->
     <GameVersion Condition="'$(GameVersion)' == ''">1.40.8</GameVersion>
     <Description>ReeSabers but bad lol</Description>
     <!--<PluginIcon></PluginIcon>-->
@@ -17,12 +17,32 @@
     <!--<DonateUrl></DonateUrl>-->
   </PropertyGroup>
 
+  <!-- Each target has different game references and must have its own build caches and artifacts. -->
+  <PropertyGroup>
+    <BaseOutputPath>bin/$(GameVersion)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>obj/$(GameVersion)/</BaseIntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(GameVersion)' == '1.44.1' Or '$(GameVersion)' == '1.47.0'">
+    <DefineConstants>$(DefineConstants);TMP_TEXT_WRAPPING_MODE</DefineConstants>
+  </PropertyGroup>
+
   <!-- Plugin Dependencies -->
-  <ItemGroup>
+  <ItemGroup Condition="'$(GameVersion)' == '1.40.8'">
     <DependsOn Include="BSIPA" Version="^4.3.0"/>
     <DependsOn Include="SiraUtil" Version="^3.2.1"/>
+    <DependsOn Include="BeatSaberMarkupLanguage" Version="^1.12.5"/>
   </ItemGroup>
-  
+  <ItemGroup Condition="'$(GameVersion)' == '1.44.1'">
+    <DependsOn Include="BSIPA" Version="^4.3.6"/>
+    <DependsOn Include="SiraUtil" Version="^3.3.1"/>
+    <DependsOn Include="BeatSaberMarkupLanguage" Version="^1.14.1"/>
+  </ItemGroup>
+  <ItemGroup Condition="'$(GameVersion)' == '1.47.0'">
+    <DependsOn Include="BSIPA" Version="^4.3.8"/>
+    <DependsOn Include="SiraUtil" Version="^3.5.2"/>
+    <DependsOn Include="BeatSaberMarkupLanguage" Version="^1.14.4"/>
+  </ItemGroup>
   <PropertyGroup>
     <BSMTProjectType>BSIPA</BSMTProjectType>
     <GenerateManifest>true</GenerateManifest>
